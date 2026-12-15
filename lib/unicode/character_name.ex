@@ -177,9 +177,20 @@ defmodule Unicode.CharacterName do
   @doc """
   Returns the number of names in the table.
 
+  ### Returns
+
+  * The number of character names as a non-negative integer.
+
+  ### Example
+
+      iex> Unicode.CharacterName.count() > 40_000
+      true
+
   """
   @spec count() :: non_neg_integer()
-  def count, do: @count
+  def count do
+    @count
+  end
 
   @doc """
   Returns the Unicode character name for a codepoint.

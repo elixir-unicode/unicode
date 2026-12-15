@@ -1,7 +1,7 @@
 defmodule Unicode.MixProject do
   use Mix.Project
 
-  @version "2.2.0"
+  @version "2.2.1"
 
   def project do
     [
@@ -57,7 +57,7 @@ defmodule Unicode.MixProject do
   defp package do
     [
       maintainers: ["Kip Cole"],
-      licenses: ["Apache-2.0"],
+      licenses: ["Apache-2.0", "Unicode-3.0"],
       logo: "logo.png",
       links: links(),
       files: [
@@ -80,9 +80,9 @@ defmodule Unicode.MixProject do
 
   defp deps do
     [
-      {:benchee, "~> 1.0", only: :dev, optional: true},
-      {:ex_doc, "~> 0.24", only: [:dev, :release], runtime: false, optional: true},
-      {:dialyxir, "~> 1.1", only: [:dev, :test], runtime: false, optional: true},
+      {:benchee, "~> 1.5", only: :dev, optional: true},
+      {:ex_doc, "~> 0.40", only: [:dev, :release], runtime: false, optional: true},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false, optional: true},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false, optional: true}
     ]
   end
@@ -182,7 +182,15 @@ defmodule Unicode.MixProject do
     ]
   end
 
-  defp elixirc_paths(:test), do: ["lib", "mix", "src", "test"]
-  defp elixirc_paths(:dev), do: ["lib", "mix", "src", "bench"]
-  defp elixirc_paths(_), do: ["lib", "src"]
+  defp elixirc_paths(:test) do
+    ["lib", "mix", "src", "test"]
+  end
+
+  defp elixirc_paths(:dev) do
+    ["lib", "mix", "src", "bench"]
+  end
+
+  defp elixirc_paths(_) do
+    ["lib", "src"]
+  end
 end

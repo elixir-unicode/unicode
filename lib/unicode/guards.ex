@@ -45,6 +45,18 @@ defmodule Unicode.Guards do
   alias Unicode.GeneralCategory
   alias Unicode.Utils
 
+  @guard_arguments_and_returns """
+  ### Arguments
+
+  * `codepoint` is any term. The guard can only be true for an
+    integer codepoint.
+
+  ### Returns
+
+  * `true` or `false`.
+
+  """
+
   # Whitespace as used by `is_whitespace/1` is the `Zs` category plus
   # the range 0x09..0x0d (tab, newline, vertical tab, form feed, carriage
   # return).
@@ -305,6 +317,15 @@ defmodule Unicode.Guards do
 
   for {guard_name, ranges, doc} <- @guards do
     escaped_ranges = Macro.escape(ranges)
+
+    # Every guard takes and returns the same shapes, so the Arguments and
+    # Returns sections are added here rather than repeated in each doc.
+    doc =
+      if is_binary(doc) do
+        String.replace(doc, "### Examples", @guard_arguments_and_returns <> "### Examples")
+      else
+        doc
+      end
 
     @doc doc
     defmacro unquote(guard_name)(codepoint) do

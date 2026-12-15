@@ -1,6 +1,8 @@
 defmodule Unicode.DerivedCategories.Test do
   use ExUnit.Case, async: true
 
+  doctest Unicode.GeneralCategory.Derived
+
   describe "Unicode.Category.QuoteMarks" do
     test "quote mark lists contain the expected codepoints" do
       assert ?" in Unicode.Category.QuoteMarks.all_quote_marks()

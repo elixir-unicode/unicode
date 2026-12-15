@@ -97,7 +97,18 @@ defmodule Unicode.GeneralCategory.Derived do
 
   @doc """
   Returns a map of the derived
-  General Categories
+  General Categories.
+
+  ### Returns
+
+  * A map of derived category names to a list of
+    codepoint ranges.
+
+  ### Example
+
+      iex> Unicode.GeneralCategory.Derived.categories() |> Map.has_key?(:Graph)
+      true
+
   """
   @spec categories :: map()
   def categories do
@@ -106,7 +117,18 @@ defmodule Unicode.GeneralCategory.Derived do
 
   @doc """
   Returns a map of the aliases
-  for the derived General Categories
+  for the derived General Categories.
+
+  ### Returns
+
+  * A map of lowercase alias strings to derived
+    category names.
+
+  ### Example
+
+      iex> Unicode.GeneralCategory.Derived.aliases() |> Map.get("visible")
+      :Graph
+
   """
   @spec aliases :: map()
   def aliases do

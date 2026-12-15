@@ -7,6 +7,26 @@ defmodule Unicode do
   """
   alias Unicode.Utils
 
+  @data_dir Path.join(__DIR__, "../data") |> Path.expand()
+
+  # Derived from the version header of `blocks.txt` rather than hardcoded. The `@external_resource`
+  # is essential: without it Mix has no idea this module depends on the data file and will not
+  # recompile when `data/` is updated, leaving `version/0` silently reporting the previous release.
+  @blocks_path Path.join(@data_dir, "blocks.txt")
+  @external_resource @blocks_path
+
+  @version @blocks_path
+           |> File.read!()
+           |> String.split("\n")
+           |> Enum.at(0)
+           |> String.replace("# Blocks-", "")
+           |> String.replace(".txt", "")
+           |> String.split(".")
+           |> Enum.map(&String.to_integer/1)
+           |> List.to_tuple()
+
+  @all [{0x0, 0x10FFFF}]
+
   @typedoc "A codepoint is an integer representing a Unicode character"
   @type codepoint :: non_neg_integer
 
@@ -25,7 +45,6 @@ defmodule Unicode do
   @type script :: Unicode.Script.t()
 
   @doc false
-  @data_dir Path.join(__DIR__, "../data") |> Path.expand()
   def data_dir do
     @data_dir
   end
@@ -43,22 +62,6 @@ defmodule Unicode do
       {18, 0, 0}
 
   """
-  # Derived from the version header of `blocks.txt` rather than hardcoded. The `@external_resource`
-  # is essential: without it Mix has no idea this module depends on the data file and will not
-  # recompile when `data/` is updated, leaving `version/0` silently reporting the previous release.
-  @blocks_path Path.join(@data_dir, "blocks.txt")
-  @external_resource @blocks_path
-
-  @version @blocks_path
-           |> File.read!()
-           |> String.split("\n")
-           |> Enum.at(0)
-           |> String.replace("# Blocks-", "")
-           |> String.replace(".txt", "")
-           |> String.split(".")
-           |> Enum.map(&String.to_integer/1)
-           |> List.to_tuple()
-
   def version do
     @version
   end
@@ -851,7 +854,6 @@ defmodule Unicode do
         :case_ignorable,
         :grapheme_extend,
         :id_continue,
-        :incb,
         :other_alphabetic,
         :xid_continue
       ]
@@ -1369,8 +1371,6 @@ defmodule Unicode do
       [{0, 1114111}]
 
   """
-  @all [{0x0, 0x10FFFF}]
-
   @spec all :: [{0x0, 0x10FFFF}]
   def all do
     @all

@@ -15,7 +15,11 @@ defmodule Unicode.Property do
 
   alias Unicode.{Emoji, GeneralCategory, Utils}
 
+  # `DerivedCoreProperties.txt` also carries `Indic_Conjunct_Break`, which is an
+  # enumerated property (`Linker`, `Consonant`, `Extend`) served by
+  # `Unicode.IndicConjunctBreak`, not a boolean one, so it is left out here.
   @derived_properties Utils.derived_properties()
+                      |> Map.delete(:incb)
                       |> Utils.remove_annotations()
 
   @properties Utils.properties()
@@ -446,6 +450,11 @@ defmodule Unicode.Property do
     boolean_function = String.to_atom("#{property}?")
     membership_table = ranges |> Unicode.RangeSearch.new_membership_table() |> Macro.escape()
 
+    # The first codepoint of the property's first range, so each generated
+    # example is a codepoint the property is known to hold.
+    [{first_codepoint, _last_codepoint} | _rest] = ranges
+    example = "0x" <> Integer.to_string(first_codepoint, 16)
+
     @doc """
     Returns a boolean indicating if the
     codepoint or string has the property
@@ -458,6 +467,11 @@ defmodule Unicode.Property do
     ### Returns
 
     * `true` or `false`. For a string, the result is `true` only if all codepoints in the string have the `#{inspect(property)}` property.
+
+    ### Example
+
+        iex> Unicode.Property.#{boolean_function}(#{example})
+        true
 
     """
     def unquote(boolean_function)(codepoint)
@@ -482,9 +496,18 @@ defmodule Unicode.Property do
 
     * `#{inspect(property)}` or `nil`. For a string, the result is `#{inspect(property)}` only if all codepoints in the string have the `#{inspect(property)}` property.
 
+    ### Example
+
+        iex> Unicode.Property.#{property}(#{example})
+        #{inspect(property)}
+
     """
     def unquote(property)(codepoint) do
-      if unquote(boolean_function)(codepoint), do: unquote(property), else: nil
+      if unquote(boolean_function)(codepoint) do
+        unquote(property)
+      else
+        nil
+      end
     end
   end
 

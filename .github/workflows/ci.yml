@@ -9,6 +9,10 @@ on:
     branches: [ "main" ]  # adapt branch for project
   pull_request:
     branches: [ "main" ]  # adapt branch for project
+  # Weekly, so a new release of a dependency that breaks Unicode fails
+  # the dependencies job below between pushes.
+  schedule:
+    - cron: "0 6 * * 1"
 
 # Sets the ENV `MIX_ENV` to `test` for running tests
 env:
@@ -22,25 +26,40 @@ jobs:
     runs-on: ubuntu-latest
     name: Test on OTP ${{matrix.otp}} / Elixir ${{matrix.elixir}}
     strategy:
-      # Specify the OTP and Elixir versions to use when building
-      # and running the workflow steps.
+      fail-fast: false
       matrix:
         include:
-          # minimum required versions
-          - otp: "27.2.4"
-            elixir: "1.17.3-otp-27"
-          - otp: "27.2.4"
-            elixir: "1.18.4-otp-27"
-          - otp: "28.3.1"
-            elixir: "1.18.4-otp-28"
-          - otp: "27.2.4"
-            elixir: "1.19.5-otp-27"
-          - otp: "28.3.1"
-            elixir: "1.19.5-otp-28"
-          - otp: "28.3.1"
-            elixir: "1.20.2-otp-28"
-          - otp: "29.0.3"
-            elixir: "1.20.2-otp-29"
+          # Every row pins the latest patch of its Elixir minor and its OTP
+          # major, verified against the release tags. Bump every row that
+          # uses a version in the same change, never one at a time.
+
+          # Elixir 1.17 — OTP 26–27
+          - elixir: "1.17.3-otp-26"
+            otp: "26.2.5.21"
+          - elixir: "1.17.3-otp-27"
+            otp: "27.3.4.21"
+
+          # Elixir 1.18 — OTP 26–27
+          - elixir: "1.18.6-otp-26"
+            otp: "26.2.5.21"
+          - elixir: "1.18.6-otp-27"
+            otp: "27.3.4.21"
+
+          # Elixir 1.19 — OTP 26–28
+          - elixir: "1.19.7-otp-26"
+            otp: "26.2.5.21"
+          - elixir: "1.19.7-otp-27"
+            otp: "27.3.4.21"
+          - elixir: "1.19.7-otp-28"
+            otp: "28.5.0.10"
+
+          # Elixir 1.20 — OTP 27–29; the OTP 29 row is the lint row
+          - elixir: "1.20.5-otp-27"
+            otp: "27.3.4.21"
+          - elixir: "1.20.5-otp-28"
+            otp: "28.5.0.10"
+          - elixir: "1.20.5-otp-29"
+            otp: "29.2"
             lint: true
     steps:
     # Step: Setup Elixir + Erlang image as the base.
@@ -141,3 +160,31 @@ jobs:
     - name: Check docs
       if: ${{ matrix.lint }}
       run: MIX_ENV=release mix docs --warnings-as-errors
+
+  # Runs the suite against the newest version of every dependency the
+  # requirements in mix.exs allow, rather than the committed lock, so a
+  # dependency release that breaks the library fails CI (weekly via the
+  # schedule above, as well as on every push).
+  dependencies:
+    name: "Dependencies: latest"
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Set up Elixir
+      uses: erlef/setup-beam@v1
+      with:
+        elixir-version: "1.20.5-otp-29"
+        otp-version: "29.2"
+
+    - name: Resolve dependencies afresh
+      run: |
+        mix deps.unlock --all
+        mix deps.get
+
+    - name: Compiles without warnings
+      run: mix compile --warnings-as-errors
+
+    - name: Run tests
+      run: mix test

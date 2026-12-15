@@ -2,11 +2,15 @@
 
 ## Unicode v2.2.1
 
-This is the changelog for Unicode v2.2.1, not yet released.  For older changelogs please consult the release tag on [GitHub](https://github.com/elixir-unicode/unicode/tags)
+This is the changelog for Unicode v2.2.1 released on December 15th, 2026.  For older changelogs please consult the release tag on [GitHub](https://github.com/elixir-unicode/unicode/tags)
 
 ### Bug fixes
 
-* `Unicode.script_statistic/1` and `Unicode.script_dominance/1` no longer raise `MatchError` on a grapheme spanning several scripts, such as an emoji with a variation selector. Such a grapheme counts as its first script other than `:common` and `:inherited`. Thanks to @dvolkow for the report and PR.
+* `Unicode.script_statistic/1` and `Unicode.script_dominance/1` no longer raise `MatchError` on a grapheme spanning several scripts, such as an emoji with a variation selector (thanks to @dvolkow, #13). Such a grapheme counts as its first script other than `:common` and `:inherited`.
+
+* `Indic_Conjunct_Break` is no longer reported as the binary property `:incb` by `Unicode.properties/1` and `Unicode.Property`, which also drops `Unicode.Property.incb?/1`. It is an enumerated property, served by `Unicode.IndicConjunctBreak` since v1.21.0.
+
+* The package metadata now lists the Unicode License v3 (`Unicode-3.0`), under which the Unicode data files it ships are distributed, and `LICENSE.md` reproduces it.
 
 ## Unicode v2.2.0
 

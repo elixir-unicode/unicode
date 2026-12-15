@@ -1,6 +1,8 @@
 defmodule ReadmeTest do
   use ExUnit.Case, async: true
 
+  doctest_file("README.md")
+
   test "readme version matches mix" do
     [_, readme_version_text, _] =
       Path.join(__DIR__, "../README.md")
