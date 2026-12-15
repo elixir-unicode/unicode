@@ -1452,9 +1452,15 @@ defmodule Unicode do
     string
     |> String.graphemes()
     |> Enum.reduce({0, Map.new()}, fn grapheme, {index, map} ->
-      [script] = Unicode.script(grapheme)
-      map = Map.update(map, script, {index, 1}, fn {loc, count} -> {loc, count + 1} end)
-      {index + 1, map}
+      case Unicode.script(grapheme) do
+        [script | _] ->
+          map = Map.update(map, script, {index, 1}, fn {loc, count} -> {loc, count + 1} end)
+          {index + 1, map}
+
+        script when is_atom(script) ->
+          map = Map.update(map, script, {index, 1}, fn {loc, count} -> {loc, count + 1} end)
+          {index + 1, map}
+      end
     end)
     |> elem(1)
   end

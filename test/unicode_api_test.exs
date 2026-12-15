@@ -60,6 +60,10 @@ defmodule Unicode.Api.Test do
     test "script_dominance/1 breaks ties deterministically" do
       assert [_first, _second] = Unicode.script_dominance("a日")
     end
+
+    test "script_dominance/1 emoji" do
+      assert [_first, _second] = Unicode.script_dominance("Menu 🖥️ PLANZR Lab S")
+    end
   end
 
   describe "compact_ranges/1" do
