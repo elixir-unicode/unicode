@@ -1,5 +1,13 @@
 # Changelog
 
+## Unicode v2.2.1
+
+This is the changelog for Unicode v2.2.1, not yet released.  For older changelogs please consult the release tag on [GitHub](https://github.com/elixir-unicode/unicode/tags)
+
+### Bug fixes
+
+* `Unicode.script_statistic/1` and `Unicode.script_dominance/1` no longer raise `MatchError` on a grapheme spanning several scripts, such as an emoji with a variation selector. Such a grapheme counts as its first script other than `:common` and `:inherited`. Thanks to @dvolkow for the report and PR.
+
 ## Unicode v2.2.0
 
 This is the changelog for Unicode v2.2.0 released on September 20th, 2026.  For older changelogs please consult the release tag on [GitHub](https://github.com/elixir-unicode/unicode/tags)

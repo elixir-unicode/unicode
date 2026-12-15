@@ -60,6 +60,37 @@ defmodule Unicode.Api.Test do
     test "script_dominance/1 breaks ties deterministically" do
       assert [_first, _second] = Unicode.script_dominance("a日")
     end
+
+    test "script_dominance/1 accepts an emoji with a variation selector" do
+      assert Unicode.script_dominance("Menu 🖥️ PLANZR Lab S") ==
+               [latin: {0, 14}, common: {4, 5}]
+    end
+
+    test "script_statistic/1 counts a base and its combining mark as the base script" do
+      assert Unicode.script_statistic("Café") == %{latin: {0, 4}}
+    end
+
+    test "script_statistic/1 counts an emoji sequence as common" do
+      assert Unicode.script_statistic("🖥️👨‍👩‍👧🇳🇿") == %{common: {0, 3}}
+    end
+
+    test "script_statistic/1 prefers a specific script over common" do
+      assert Unicode.script_statistic("◌ि") == %{devanagari: {0, 1}}
+      assert Unicode.script_statistic("؀1") == %{arabic: {0, 1}}
+    end
+
+    test "script_statistic/1 counts a lone combining mark as inherited" do
+      assert Unicode.script_statistic("́") == %{inherited: {0, 1}}
+    end
+
+    test "script_statistic/1 counts an unassigned codepoint as unknown" do
+      assert Unicode.script_statistic("\u{E0080}") == %{unknown: {0, 1}}
+    end
+
+    test "script_statistic/1 and script_dominance/1 accept an empty string" do
+      assert Unicode.script_statistic("") == %{}
+      assert Unicode.script_dominance("") == []
+    end
   end
 
   describe "compact_ranges/1" do

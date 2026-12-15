@@ -1436,6 +1436,15 @@ defmodule Unicode do
     string where that script first appeared and the second
     element is the number of graphemes in that script.
 
+  ### Notes
+
+  Each grapheme is counted once. A grapheme whose codepoints
+  belong to more than one script, such as a letter with a
+  combining accent or an emoji with a variation selector,
+  counts as the first script it holds other than `:common`
+  and `:inherited`. A grapheme holding only those counts as
+  `:common`, or as `:inherited` when that is its only script.
+
   ### Examples
 
       iex> Unicode.script_statistic "Tokyo is the capital of 日本"
@@ -1443,6 +1452,9 @@ defmodule Unicode do
 
       iex> Unicode.script_statistic "おはよう"
       %{hiragana: {0, 4}}
+
+      iex> Unicode.script_statistic "Menu 🖥️ Café"
+      %{common: {4, 3}, latin: {0, 8}}
 
   """
   @doc since: "1.16.0"
@@ -1452,11 +1464,35 @@ defmodule Unicode do
     string
     |> String.graphemes()
     |> Enum.reduce({0, Map.new()}, fn grapheme, {index, map} ->
-      [script] = Unicode.script(grapheme)
+      script = grapheme_script(grapheme)
       map = Map.update(map, script, {index, 1}, fn {loc, count} -> {loc, count + 1} end)
       {index + 1, map}
     end)
     |> elem(1)
+  end
+
+  # A grapheme can hold codepoints of several scripts: a base
+  # character with an `:inherited` combining mark or variation
+  # selector, a `:common` dotted circle carrying a Devanagari
+  # vowel sign, an Arabic prepended mark before a `:common`
+  # digit. The grapheme counts as its first specific script,
+  # then as `:common`, and as `:inherited` only when that is
+  # all it holds.
+  defp grapheme_script(grapheme) do
+    scripts = Unicode.script(grapheme)
+
+    case Enum.reject(scripts, &(&1 in [:common, :inherited])) do
+      [script | _rest] -> script
+      [] -> generic_script(scripts)
+    end
+  end
+
+  defp generic_script(scripts) do
+    if :common in scripts do
+      :common
+    else
+      :inherited
+    end
   end
 
   @doc """

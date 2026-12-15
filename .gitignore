@@ -21,3 +21,6 @@ erl_crash.dump
 
 # mise
 mise.toml
+
+# Claude session context
+CLAUDE.local.md
