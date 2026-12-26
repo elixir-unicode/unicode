@@ -302,7 +302,7 @@ defmodule Unicode do
       [:Ll, :Lu]
 
   """
-  @spec category(codepoint_or_string) :: atom | [atom, ...]
+  @spec category(codepoint_or_string) :: atom | [atom]
   defdelegate category(codepoint_or_string), to: Unicode.GeneralCategory
 
   @doc """
@@ -351,7 +351,7 @@ defmodule Unicode do
       :myanmar
 
   """
-  @spec script(codepoint_or_string) :: script() | [script(), ...]
+  @spec script(codepoint_or_string) :: script() | [script()]
   defdelegate script(codepoint_or_string), to: Unicode.Script
 
   @doc """
@@ -385,7 +385,7 @@ defmodule Unicode do
       [:latin_1_supplement, :basic_latin]
 
   """
-  @spec block(codepoint_or_string) :: atom | [atom, ...]
+  @spec block(codepoint_or_string) :: atom | [atom]
   defdelegate block(codepoint_or_string), to: Unicode.Block
 
   @doc """
@@ -434,7 +434,7 @@ defmodule Unicode do
 
   """
   @doc since: "1.22.0"
-  @spec bidi_class(codepoint_or_string) :: atom | [atom, ...]
+  @spec bidi_class(codepoint_or_string) :: atom | [atom]
   defdelegate bidi_class(codepoint_or_string), to: Unicode.BidiClass
 
   @doc """
@@ -479,7 +479,7 @@ defmodule Unicode do
 
   """
   @doc since: "1.22.0"
-  @spec joining_type(codepoint_or_string) :: atom | [atom, ...]
+  @spec joining_type(codepoint_or_string) :: atom | [atom]
   defdelegate joining_type(codepoint_or_string), to: Unicode.JoiningType
 
   @doc """
@@ -506,7 +506,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec joining_group(codepoint_or_string) :: atom | [atom, ...]
+  @spec joining_group(codepoint_or_string) :: atom | [atom]
   defdelegate joining_group(codepoint_or_string), to: Unicode.JoiningGroup
 
   @doc """
@@ -533,7 +533,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec age(codepoint_or_string) :: atom | [atom, ...]
+  @spec age(codepoint_or_string) :: atom | [atom]
   defdelegate age(codepoint_or_string), to: Unicode.Age
 
   @doc """
@@ -560,7 +560,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec numeric_type(codepoint_or_string) :: atom | [atom, ...]
+  @spec numeric_type(codepoint_or_string) :: atom | [atom]
   defdelegate numeric_type(codepoint_or_string), to: Unicode.NumericType
 
   @doc """
@@ -591,7 +591,7 @@ defmodule Unicode do
   """
   @doc since: "2.1.0"
   @spec numeric_value(codepoint_or_string) ::
-          Unicode.NumericValue.value() | [Unicode.NumericValue.value(), ...]
+          Unicode.NumericValue.value() | [Unicode.NumericValue.value()]
   defdelegate numeric_value(codepoint_or_string), to: Unicode.NumericValue
 
   @doc """
@@ -618,7 +618,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec decomposition_type(codepoint_or_string) :: atom | [atom, ...]
+  @spec decomposition_type(codepoint_or_string) :: atom | [atom]
   defdelegate decomposition_type(codepoint_or_string), to: Unicode.DecompositionType
 
   @doc """
@@ -645,7 +645,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec hangul_syllable_type(codepoint_or_string) :: atom | [atom, ...]
+  @spec hangul_syllable_type(codepoint_or_string) :: atom | [atom]
   defdelegate hangul_syllable_type(codepoint_or_string), to: Unicode.HangulSyllableType
 
   @doc """
@@ -672,7 +672,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec indic_positional_category(codepoint_or_string) :: atom | [atom, ...]
+  @spec indic_positional_category(codepoint_or_string) :: atom | [atom]
   defdelegate indic_positional_category(codepoint_or_string), to: Unicode.IndicPositionalCategory
 
   @doc """
@@ -699,7 +699,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec vertical_orientation(codepoint_or_string) :: atom | [atom, ...]
+  @spec vertical_orientation(codepoint_or_string) :: atom | [atom]
   defdelegate vertical_orientation(codepoint_or_string), to: Unicode.VerticalOrientation
 
   @doc """
@@ -726,7 +726,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec bidi_paired_bracket_type(codepoint_or_string) :: atom | [atom, ...]
+  @spec bidi_paired_bracket_type(codepoint_or_string) :: atom | [atom]
   defdelegate bidi_paired_bracket_type(codepoint_or_string), to: Unicode.BidiPairedBracketType
 
   @doc """
@@ -753,7 +753,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec nfc_quick_check(codepoint_or_string) :: atom | [atom, ...]
+  @spec nfc_quick_check(codepoint_or_string) :: atom | [atom]
   defdelegate nfc_quick_check(codepoint_or_string), to: Unicode.NfcQuickCheck
 
   @doc """
@@ -780,7 +780,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec nfd_quick_check(codepoint_or_string) :: atom | [atom, ...]
+  @spec nfd_quick_check(codepoint_or_string) :: atom | [atom]
   defdelegate nfd_quick_check(codepoint_or_string), to: Unicode.NfdQuickCheck
 
   @doc """
@@ -807,7 +807,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec nfkc_quick_check(codepoint_or_string) :: atom | [atom, ...]
+  @spec nfkc_quick_check(codepoint_or_string) :: atom | [atom]
   defdelegate nfkc_quick_check(codepoint_or_string), to: Unicode.NfkcQuickCheck
 
   @doc """
@@ -834,7 +834,7 @@ defmodule Unicode do
 
   """
   @doc since: "2.1.0"
-  @spec nfkd_quick_check(codepoint_or_string) :: atom | [atom, ...]
+  @spec nfkd_quick_check(codepoint_or_string) :: atom | [atom]
   defdelegate nfkd_quick_check(codepoint_or_string), to: Unicode.NfkdQuickCheck
 
   @doc """
@@ -921,7 +921,7 @@ defmodule Unicode do
       ]
 
   """
-  @spec properties(codepoint_or_string) :: [atom, ...] | [[atom, ...], ...]
+  @spec properties(codepoint_or_string) :: [atom] | [[atom]]
   defdelegate properties(codepoint_or_string), to: Unicode.Property
 
   @doc """
@@ -1414,6 +1414,15 @@ defmodule Unicode do
   """
   def unaccent(string) do
     string
+    |> Utils.split_invalid()
+    |> Enum.map_join(fn
+      {:valid, valid} -> unaccent_valid(valid)
+      {:invalid, invalid_byte} -> invalid_byte
+    end)
+  end
+
+  defp unaccent_valid(string) do
+    string
     |> String.normalize(:nfd)
     |> remove_diacritical_marks(<<>>)
   end
@@ -1424,11 +1433,6 @@ defmodule Unicode do
     else
       remove_diacritical_marks(rest, <<acc::binary, codepoint::utf8>>)
     end
-  end
-
-  # A byte that is not valid UTF-8 is kept as it is.
-  defp remove_diacritical_marks(<<invalid_byte, rest::binary>>, acc) do
-    remove_diacritical_marks(rest, <<acc::binary, invalid_byte>>)
   end
 
   defp remove_diacritical_marks(<<>>, acc) do
@@ -1479,7 +1483,7 @@ defmodule Unicode do
   @spec script_statistic(String.t()) :: %{script() => {non_neg_integer, pos_integer}}
   def script_statistic(string) when is_binary(string) do
     string
-    |> String.graphemes()
+    |> Utils.graphemes()
     |> Enum.reduce({0, Map.new()}, fn grapheme, {index, map} ->
       {index + 1, count_script(map, grapheme_script(grapheme), index)}
     end)

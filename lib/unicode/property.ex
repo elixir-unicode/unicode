@@ -551,7 +551,7 @@ defmodule Unicode.Property do
     |> Enum.sort()
   end
 
-  @spec properties(string_or_codepoint) :: [atom, ...] | [[atom, ...], ...]
+  @spec properties(string_or_codepoint) :: [atom] | [[atom]]
   def properties(string) when is_binary(string) do
     string
     |> Utils.valid_codepoints()

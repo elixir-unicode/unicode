@@ -157,6 +157,40 @@ defmodule Unicode.UtilsMore.Test do
     end
   end
 
+  describe "split_invalid/1" do
+    test "returns the valid runs and the invalid bytes between them" do
+      assert Unicode.Utils.split_invalid("abc") == [valid: "abc"]
+
+      assert Unicode.Utils.split_invalid(<<"é", 0xFF, "b">>) == [
+               valid: "é",
+               invalid: <<0xFF>>,
+               valid: "b"
+             ]
+
+      assert Unicode.Utils.split_invalid(<<"a", 0xE2, 0x82>>) ==
+               [valid: "a", invalid: <<0xE2>>, valid: "", invalid: <<0x82>>, valid: ""]
+    end
+
+    test "loses nothing" do
+      for string <- ["", <<0xFF>>, <<"🔥", 0xF0, 0x9F, "é", 0xC3>>, <<0xED, 0xA0, 0x80>>] do
+        assert string |> Unicode.Utils.split_invalid() |> Enum.map_join(&elem(&1, 1)) == string
+      end
+    end
+  end
+
+  describe "graphemes/1" do
+    test "returns the graphemes of a valid string" do
+      for string <- ["", "abc", "e\u0301日本", "👩‍👩‍👧🇫🇷"] do
+        assert Unicode.Utils.graphemes(string) == String.graphemes(string)
+      end
+    end
+
+    test "returns each invalid byte as its own grapheme" do
+      assert Unicode.Utils.graphemes(<<"🔥", 0xFF, "é", 0xE2, 0x82>>) ==
+               ["🔥", <<0xFF>>, "é", <<0xE2>>, <<0x82>>]
+    end
+  end
+
   describe "map and string helpers" do
     test "downcase_and_remove_whitespace/1 for strings, atoms and integers" do
       assert Utils.downcase_and_remove_whitespace("Basic Latin") == "basiclatin"

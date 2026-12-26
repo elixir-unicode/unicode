@@ -51,6 +51,16 @@ defmodule Unicode.Api.Test do
       assert Unicode.unaccent(<<"é", 0xFF, "à">>) == <<"e", 0xFF, "a">>
     end
 
+    # Erlang's grapheme and normalisation code raises on these in OTP 27
+    # and earlier, so they must not reach it.
+    test "an emoji followed by an invalid byte does not raise" do
+      for invalid <- [<<0xFF>>, <<0xC3>>, <<0xF0, 0x9F>>, <<0xED, 0xA0, 0x80>>] do
+        assert Unicode.unaccent("é🔥" <> invalid <> "é") == "e🔥" <> invalid <> "e"
+        assert Unicode.script_statistic("🔥" <> invalid) == %{common: {0, 1}}
+        assert Unicode.script_dominance("a🔥" <> invalid) == [latin: {0, 1}, common: {1, 1}]
+      end
+    end
+
     test "script_statistic/1 and script_dominance/1 do not count invalid bytes" do
       assert Unicode.script_statistic(<<0xFF>>) == %{}
       assert Unicode.script_statistic(<<0xED, 0xA0, 0x80>>) == %{}

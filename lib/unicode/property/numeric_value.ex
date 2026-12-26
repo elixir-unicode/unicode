@@ -182,7 +182,7 @@ defmodule Unicode.NumericValue do
       nil
 
   """
-  @spec numeric_value(String.t()) :: [value(), ...]
+  @spec numeric_value(String.t()) :: [value()]
   def numeric_value(string) when is_binary(string) do
     string
     |> Utils.valid_codepoints()

@@ -22,6 +22,52 @@ defmodule Unicode.Utils do
   end
 
   @doc """
+  Splits a string into its runs of valid UTF-8 and the invalid
+  bytes between them, in order.
+
+  Text goes through this function before `String.graphemes/1` or
+  `String.normalize/2`. Both skip invalid bytes themselves, but the
+  `:unicode_util` module beneath them raises in OTP 27 and earlier,
+  and some releases of OTP 28, when an emoji is followed by one.
+
+  """
+  @spec split_invalid(binary()) :: [{:valid, String.t()} | {:invalid, <<_::8>>}]
+  def split_invalid(string) do
+    split_invalid(string, string)
+  end
+
+  # Walks the string once, so the time stays linear however many invalid
+  # bytes there are. `run` is the string from the start of the current
+  # valid run, and is cut where the walk meets an invalid byte.
+  defp split_invalid(<<_codepoint::utf8, rest::binary>>, run) do
+    split_invalid(rest, run)
+  end
+
+  defp split_invalid(<<invalid_byte::binary-size(1), rest::binary>> = remaining, run) do
+    valid = binary_part(run, 0, byte_size(run) - byte_size(remaining))
+    [{:valid, valid}, {:invalid, invalid_byte} | split_invalid(rest, rest)]
+  end
+
+  defp split_invalid(<<>>, run) do
+    [{:valid, run}]
+  end
+
+  @doc """
+  Returns the graphemes of a string, in order. Each byte that is
+  not valid UTF-8 is a grapheme of its own.
+
+  """
+  @spec graphemes(binary()) :: [String.grapheme() | <<_::8>>]
+  def graphemes(string) do
+    string
+    |> split_invalid()
+    |> Enum.flat_map(fn
+      {:valid, valid} -> String.graphemes(valid)
+      {:invalid, invalid_byte} -> [invalid_byte]
+    end)
+  end
+
+  @doc """
   Returns a map of the Unicode codepoints with the `script` name
   as the key and a list of codepoint ranges as the values.
 
