@@ -213,7 +213,7 @@ defmodule Unicode.ScriptExtensions do
   """
   def script_extensions(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.flat_map(&script_extensions/1)
     |> Enum.uniq()
     |> Enum.sort()

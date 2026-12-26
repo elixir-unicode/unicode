@@ -201,7 +201,7 @@ defmodule Unicode.WordBreak do
   """
   def word_break(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&word_break/1)
   end
 

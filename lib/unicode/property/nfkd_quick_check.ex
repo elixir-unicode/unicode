@@ -191,7 +191,7 @@ defmodule Unicode.NfkdQuickCheck do
   """
   def nfkd_quick_check(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&nfkd_quick_check/1)
     |> Enum.uniq()
   end

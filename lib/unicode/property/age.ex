@@ -204,7 +204,7 @@ defmodule Unicode.Age do
   """
   def age(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&age/1)
     |> Enum.uniq()
   end

@@ -194,7 +194,7 @@ defmodule Unicode.DecompositionType do
   """
   def decomposition_type(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&decomposition_type/1)
     |> Enum.uniq()
   end

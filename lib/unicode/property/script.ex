@@ -210,7 +210,7 @@ defmodule Unicode.Script do
   """
   def script(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&script/1)
     |> Enum.uniq()
   end

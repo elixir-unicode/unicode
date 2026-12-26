@@ -4,6 +4,15 @@ defmodule Unicode do
   to provide fast codepoint lookups for scripts, blocks,
   categories and properties.
 
+  ### Invalid UTF-8
+
+  A string holding bytes that are not valid UTF-8 never raises.
+  Functions that look up the codepoints of a string, such as
+  `Unicode.script/1`, skip the invalid bytes, and functions that
+  test a string, such as `Unicode.alphabetic?/1`, return `false`.
+  Use `String.valid?/1` to detect such a string, or
+  `Unicode.replace_invalid/3` to repair it.
+
   """
   alias Unicode.Utils
 
@@ -1394,7 +1403,8 @@ defmodule Unicode do
   The string is first normalised to `:nfd` form
   and then all characters in the block
   `:combining_diacritical_marks` are removed
-  from the string.
+  from the string. Bytes that are not valid
+  UTF-8 are returned unchanged.
 
   ### Examples
 
@@ -1404,21 +1414,25 @@ defmodule Unicode do
   """
   def unaccent(string) do
     string
-    |> normalize_nfd
-    |> String.to_charlist()
-    |> remove_diacritical_marks([:combining_diacritical_marks])
-    |> List.to_string()
+    |> String.normalize(:nfd)
+    |> remove_diacritical_marks(<<>>)
   end
 
-  defp remove_diacritical_marks(charlist, blocks) do
-    Enum.reduce(charlist, [], fn char, acc ->
-      if Unicode.Block.block(char) in blocks do
-        acc
-      else
-        [char | acc]
-      end
-    end)
-    |> Enum.reverse()
+  defp remove_diacritical_marks(<<codepoint::utf8, rest::binary>>, acc) do
+    if Unicode.Block.block(codepoint) == :combining_diacritical_marks do
+      remove_diacritical_marks(rest, acc)
+    else
+      remove_diacritical_marks(rest, <<acc::binary, codepoint::utf8>>)
+    end
+  end
+
+  # A byte that is not valid UTF-8 is kept as it is.
+  defp remove_diacritical_marks(<<invalid_byte, rest::binary>>, acc) do
+    remove_diacritical_marks(rest, <<acc::binary, invalid_byte>>)
+  end
+
+  defp remove_diacritical_marks(<<>>, acc) do
+    acc
   end
 
   @doc """
@@ -1445,6 +1459,9 @@ defmodule Unicode do
   and `:inherited`. A grapheme holding only those counts as
   `:common`, or as `:inherited` when that is its only script.
 
+  A byte that is not valid UTF-8 has no script, so it is not
+  counted, but it takes up one position in the index.
+
   ### Examples
 
       iex> Unicode.script_statistic "Tokyo is the capital of 日本"
@@ -1464,11 +1481,17 @@ defmodule Unicode do
     string
     |> String.graphemes()
     |> Enum.reduce({0, Map.new()}, fn grapheme, {index, map} ->
-      script = grapheme_script(grapheme)
-      map = Map.update(map, script, {index, 1}, fn {loc, count} -> {loc, count + 1} end)
-      {index + 1, map}
+      {index + 1, count_script(map, grapheme_script(grapheme), index)}
     end)
     |> elem(1)
+  end
+
+  defp count_script(map, nil, _index) do
+    map
+  end
+
+  defp count_script(map, script, index) do
+    Map.update(map, script, {index, 1}, fn {first, count} -> {first, count + 1} end)
   end
 
   # A grapheme can hold codepoints of several scripts: a base
@@ -1477,7 +1500,7 @@ defmodule Unicode do
   # vowel sign, an Arabic prepended mark before a `:common`
   # digit. The grapheme counts as its first specific script,
   # then as `:common`, and as `:inherited` only when that is
-  # all it holds.
+  # all it holds. An invalid byte is a grapheme with no script.
   defp grapheme_script(grapheme) do
     scripts = Unicode.script(grapheme)
 
@@ -1485,6 +1508,10 @@ defmodule Unicode do
       [script | _rest] -> script
       [] -> generic_script(scripts)
     end
+  end
+
+  defp generic_script([]) do
+    nil
   end
 
   defp generic_script(scripts) do
@@ -1562,20 +1589,5 @@ defmodule Unicode do
 
   def compact_ranges([first | rest]) do
     [first | compact_ranges(rest)]
-  end
-
-  # OTP 20 introduced the `:unicode: module
-  # but we also want to support earlier
-  # versions
-
-  @doc false
-  if Code.ensure_loaded?(:unicode) do
-    def normalize_nfd(string) do
-      :unicode.characters_to_nfd_binary(string)
-    end
-  else
-    def normalize_nfd(string) do
-      String.normalize(string, :nfd)
-    end
   end
 end

@@ -191,7 +191,7 @@ defmodule Unicode.JoiningGroup do
   """
   def joining_group(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&joining_group/1)
     |> Enum.uniq()
   end

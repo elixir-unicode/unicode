@@ -194,7 +194,7 @@ defmodule Unicode.NumericType do
   """
   def numeric_type(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&numeric_type/1)
     |> Enum.uniq()
   end

@@ -205,7 +205,7 @@ defmodule Unicode.LinkTerm do
   """
   def link_term(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&link_term/1)
     |> Enum.uniq()
   end

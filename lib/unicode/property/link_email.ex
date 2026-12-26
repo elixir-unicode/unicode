@@ -80,9 +80,13 @@ defmodule Unicode.LinkEmail do
 
   """
   def link_email?(string) when is_binary(string) do
-    string
-    |> String.to_charlist()
-    |> Enum.all?(&link_email?/1)
+    if String.valid?(string) do
+      string
+      |> String.to_charlist()
+      |> Enum.all?(&link_email?/1)
+    else
+      false
+    end
   end
 
   def link_email?(codepoint) when is_integer(codepoint) and codepoint in 0..0x10FFFF do

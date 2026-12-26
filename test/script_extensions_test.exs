@@ -1,6 +1,13 @@
 defmodule Unicode.ScriptExtensions.Test do
   use ExUnit.Case, async: true
 
+  describe "string lookup" do
+    test "skips bytes that are not valid UTF-8" do
+      assert Unicode.ScriptExtensions.script_extensions(<<0xFF>>) == []
+      assert Unicode.ScriptExtensions.script_extensions(<<"A", 0xFF, "ά">>) == [:greek, :latin]
+    end
+  end
+
   describe "codepoint lookup" do
     test "a codepoint with no explicit assignment takes its Script value" do
       # The great majority of codepoints are absent from ScriptExtensions.txt and default to `sc`.

@@ -554,7 +554,7 @@ defmodule Unicode.Property do
   @spec properties(string_or_codepoint) :: [atom, ...] | [[atom, ...], ...]
   def properties(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&properties/1)
   end
 
@@ -569,6 +569,9 @@ defmodule Unicode.Property do
 
       {<<codepoint::utf8>>, rest} ->
         function.(codepoint) && function.(rest)
+
+      {_invalid_byte, _rest} ->
+        false
     end
   end
 end

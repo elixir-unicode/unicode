@@ -12,6 +12,8 @@ Functional work on `unicode`. Release history is in `CHANGELOG.md`.
 
 ## Done
 
+* [x] **Invalid UTF-8 no longer raises** — lookups skip invalid bytes, boolean functions return `false` and `unaccent/1` keeps the bytes. 2026-12-27, v2.2.2.
+
 * [x] **Script statistics on multi-script graphemes** — `script_statistic/1` no longer raises on a grapheme spanning several scripts. 2026-12-15, v2.2.1.
 
 * [x] **`InCB` out of the binary properties** — `Indic_Conjunct_Break` is no longer reported as `:incb`. 2026-12-15, v2.2.1.

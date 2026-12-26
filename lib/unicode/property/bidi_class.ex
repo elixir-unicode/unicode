@@ -213,7 +213,7 @@ defmodule Unicode.BidiClass do
   """
   def bidi_class(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&bidi_class/1)
     |> Enum.uniq()
   end

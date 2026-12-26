@@ -195,7 +195,7 @@ defmodule Unicode.VerticalOrientation do
   """
   def vertical_orientation(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&vertical_orientation/1)
     |> Enum.uniq()
   end

@@ -44,6 +44,23 @@ defmodule Unicode.Api.Test do
   end
 
   describe "string introspection" do
+    test "unaccent/1 returns bytes that are not valid UTF-8 unchanged" do
+      assert Unicode.unaccent(<<0xFF>>) == <<0xFF>>
+      assert Unicode.unaccent(<<"é", 0xC3>>) == <<"e", 0xC3>>
+      assert Unicode.unaccent(<<0xED, 0xA0, 0x80>>) == <<0xED, 0xA0, 0x80>>
+      assert Unicode.unaccent(<<"é", 0xFF, "à">>) == <<"e", 0xFF, "a">>
+    end
+
+    test "script_statistic/1 and script_dominance/1 do not count invalid bytes" do
+      assert Unicode.script_statistic(<<0xFF>>) == %{}
+      assert Unicode.script_statistic(<<0xED, 0xA0, 0x80>>) == %{}
+      assert Unicode.script_statistic(<<"é", 0xC3>>) == %{latin: {0, 1}}
+
+      # The invalid byte takes a position in the index.
+      assert Unicode.script_dominance(<<"α", 0xFF, "я">>) == [greek: {0, 1}, cyrillic: {2, 1}]
+      assert Unicode.script_dominance(<<0xFF, "a">>) == [latin: {1, 1}]
+    end
+
     test "unaccent/1 removes diacritics" do
       assert Unicode.unaccent("Et Ça sera sa moitié") == "Et Ca sera sa moitie"
     end
@@ -177,6 +194,14 @@ defmodule Unicode.Api.Test do
   end
 
   describe "Unicode.Emoji" do
+    test "an invalid UTF-8 byte is a grapheme that is not an emoji" do
+      assert Unicode.Emoji.emoji(<<0xFF>>) == [nil]
+      assert [category, nil] = Unicode.Emoji.emoji(<<"🔥", 0xFF>>)
+      assert [category] == Unicode.Emoji.emoji("🔥")
+      refute Unicode.Emoji.emoji?(<<0xFF>>)
+      refute Unicode.Emoji.emoji?(<<"🔥", 0xFF>>)
+    end
+
     test "emoji?/1 for codepoints and strings" do
       assert Unicode.Emoji.emoji?("🔥")
       assert Unicode.Emoji.emoji?(?1)

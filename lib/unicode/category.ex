@@ -239,7 +239,7 @@ defmodule Unicode.GeneralCategory do
   """
   def category(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&category/1)
     |> Enum.uniq()
   end

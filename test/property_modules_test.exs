@@ -54,6 +54,20 @@ defmodule Unicode.PropertyModules.Test do
         assert unquote(expected) in unquote(module).unquote(lookup_function)(string)
       end
 
+      test "string lookup skips bytes that are not valid UTF-8" do
+        character = <<unquote(codepoint)::utf8>>
+        lookup = &unquote(module).unquote(lookup_function)(&1)
+
+        for invalid <- [<<0xFF>>, <<0xC3>>, <<0xE2, 0x82>>, <<0xED, 0xA0, 0x80>>] do
+          assert lookup.(invalid) == []
+          assert lookup.(invalid <> character) == lookup.(character)
+          assert lookup.(character <> invalid) == lookup.(character)
+
+          assert lookup.(character <> invalid <> character) ==
+                   lookup.(character <> character)
+        end
+      end
+
       test "codepoint lookup raises on an out of range codepoint" do
         assert_raise FunctionClauseError, fn ->
           unquote(module).unquote(lookup_function)(0x110000)

@@ -44,7 +44,7 @@ defmodule Unicode.Emoji do
   def emoji(string) when is_binary(string) do
     string
     |> String.graphemes()
-    |> Enum.map(&String.to_charlist/1)
+    |> Enum.map(&Utils.valid_codepoints/1)
     |> Enum.map(&emoji/1)
   end
 

@@ -185,7 +185,7 @@ defmodule Unicode.NumericValue do
   @spec numeric_value(String.t()) :: [value(), ...]
   def numeric_value(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&numeric_value/1)
     |> Enum.uniq()
   end

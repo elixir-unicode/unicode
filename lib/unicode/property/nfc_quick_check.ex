@@ -191,7 +191,7 @@ defmodule Unicode.NfcQuickCheck do
   """
   def nfc_quick_check(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&nfc_quick_check/1)
     |> Enum.uniq()
   end

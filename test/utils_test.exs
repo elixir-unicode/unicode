@@ -142,6 +142,21 @@ defmodule Unicode.UtilsMore.Test do
     end
   end
 
+  describe "valid_codepoints/1" do
+    test "returns the codepoints of a valid string" do
+      for string <- ["", "abc", "é日本🔥", <<0::utf8, 0xFFFF::utf8, 0x10FFFF::utf8>>] do
+        assert Unicode.Utils.valid_codepoints(string) == String.to_charlist(string)
+      end
+    end
+
+    test "skips bytes that are not valid UTF-8" do
+      assert Unicode.Utils.valid_codepoints(<<0xFF>>) == []
+      assert Unicode.Utils.valid_codepoints(<<"é", 0xC3>>) == [?é]
+      assert Unicode.Utils.valid_codepoints(<<0xED, 0xA0, 0x80>>) == []
+      assert Unicode.Utils.valid_codepoints(<<"a", 0xE2, 0x82, "b">>) == [?a, ?b]
+    end
+  end
+
   describe "map and string helpers" do
     test "downcase_and_remove_whitespace/1 for strings, atoms and integers" do
       assert Utils.downcase_and_remove_whitespace("Basic Latin") == "basiclatin"

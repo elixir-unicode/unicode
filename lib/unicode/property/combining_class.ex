@@ -203,7 +203,7 @@ defmodule Unicode.CanonicalCombiningClass do
   """
   def combining_class(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&combining_class/1)
     |> Enum.uniq()
   end

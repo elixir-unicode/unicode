@@ -70,6 +70,12 @@ defmodule Unicode.LinkProperties.Test do
   end
 
   describe "Link_Email" do
+    test "rejects a string that is not valid UTF-8" do
+      for string <- [<<0xFF>>, <<"a", 0xC3>>, <<"a", 0xFF, "b">>, <<0xED, 0xA0, 0x80>>] do
+        refute Unicode.LinkEmail.link_email?(string)
+      end
+    end
+
     test "recognises valid local part characters" do
       assert Unicode.LinkEmail.link_email?(?a)
       assert Unicode.LinkEmail.link_email?(?0)

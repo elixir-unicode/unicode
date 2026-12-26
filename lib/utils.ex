@@ -2,6 +2,26 @@ defmodule Unicode.Utils do
   @moduledoc false
 
   @doc """
+  Returns the codepoints of a string, in order, skipping any
+  byte that is not part of a valid UTF-8 sequence.
+
+  Unlike `String.to_charlist/1` it never raises.
+
+  """
+  @spec valid_codepoints(binary()) :: [Unicode.codepoint()]
+  def valid_codepoints(<<codepoint::utf8, rest::binary>>) do
+    [codepoint | valid_codepoints(rest)]
+  end
+
+  def valid_codepoints(<<_invalid_byte, rest::binary>>) do
+    valid_codepoints(rest)
+  end
+
+  def valid_codepoints(<<>>) do
+    []
+  end
+
+  @doc """
   Returns a map of the Unicode codepoints with the `script` name
   as the key and a list of codepoint ranges as the values.
 

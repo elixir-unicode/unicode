@@ -195,7 +195,7 @@ defmodule Unicode.HangulSyllableType do
   """
   def hangul_syllable_type(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&hangul_syllable_type/1)
     |> Enum.uniq()
   end

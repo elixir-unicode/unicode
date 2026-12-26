@@ -205,7 +205,7 @@ defmodule Unicode.EastAsianWidth do
   """
   def east_asian_width_category(string) when is_binary(string) do
     string
-    |> String.to_charlist()
+    |> Utils.valid_codepoints()
     |> Enum.map(&east_asian_width_category/1)
     |> Enum.uniq()
   end
