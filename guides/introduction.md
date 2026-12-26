@@ -186,7 +186,7 @@ The full set is `is_upper/1`, `is_lower/1`, `is_digit/1`, `is_whitespace/1`, `is
 
 ## Working with text
 
-Two functions operate on strings rather than answering questions about them. `Unicode.unaccent/1` strips diacritical marks, which is useful for building a sort or search key, and `Unicode.replace_invalid/3` replaces malformed byte sequences so that text from an untrusted source can be handled without crashing.
+Two functions operate on strings rather than answering questions about them. `Unicode.unaccent/1` strips diacritical marks, which is useful for building a sort or search key, and `Unicode.replace_invalid/3` replaces malformed byte sequences with a replacement character.
 
 ```elixir
 iex> Unicode.unaccent("Étude")
@@ -194,6 +194,16 @@ iex> Unicode.unaccent("Étude")
 
 iex> Unicode.replace_invalid(<<0xFF, "abc">>) == "�abc"
 true
+```
+
+Text from an untrusted source may not be valid UTF-8, and no function raises on it. Lookups skip the invalid bytes, boolean tests return `false`, and `Unicode.unaccent/1` returns the bytes unchanged.
+
+```elixir
+iex> Unicode.script(<<"abc", 0xFF>>)
+[:latin]
+
+iex> Unicode.alphabetic?(<<"abc", 0xFF>>)
+false
 ```
 
 ## Which version of Unicode

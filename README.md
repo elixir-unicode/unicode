@@ -28,6 +28,8 @@ Elixir strings are UTF-8 encoded Unicode binaries. It is tempting to check them 
 
 * **Transformations** — `Unicode.unaccent/1` removes diacritical marks from a string.
 
+* **Safe on untrusted text** — no function raises on a string that is not valid UTF-8: lookups skip the invalid bytes and boolean tests return `false`.
+
 ## Supported Elixir and OTP versions
 
 Unicode supports **Elixir 1.17** and later on **OTP 26** and later.
@@ -214,4 +216,4 @@ The full documentation is on [HexDocs](https://hexdocs.pm/unicode).
 
 ## License
 
-Unicode is released under the Apache License 2.0, and the Unicode data files it ships are distributed under the Unicode License v3. See [LICENSE.md](https://github.com/elixir-unicode/unicode/blob/v2.2.1/LICENSE.md).
+Unicode is released under the Apache License 2.0, and the Unicode data files it ships are distributed under the Unicode License v3. See [LICENSE.md](https://github.com/elixir-unicode/unicode/blob/v2.2.2/LICENSE.md).

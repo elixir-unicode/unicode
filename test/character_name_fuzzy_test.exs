@@ -67,6 +67,13 @@ defmodule Unicode.CharacterName.Fuzzy.Test do
       assert CharacterName.to_codepoint("CJK UNIFIED IDEOGRAPH-4E0", fuzzy: true) == :error
     end
 
+    test "a name that is not valid UTF-8 returns :error rather than raising" do
+      for name <- [<<0xFF>>, <<"BULLET", 0xC3>>, <<"BUL", 0xFF, "LET">>, <<"🔥", 0xFF>>],
+          options <- [[], [fuzzy: true], [fuzzy: 0.5]] do
+        assert Unicode.CharacterName.to_codepoint(name, options) == :error
+      end
+    end
+
     test "a malformed option returns :error rather than raising" do
       for fuzzy <- ["banana", 42, -0.5, 1.5, nil, :yes] do
         assert CharacterName.to_codepoint("LATIN SMALL LETER A", fuzzy: fuzzy) == :error

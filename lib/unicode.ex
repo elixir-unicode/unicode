@@ -6,7 +6,7 @@ defmodule Unicode do
 
   ### Invalid UTF-8
 
-  A string holding bytes that are not valid UTF-8 never raises.
+  No function raises on a string that is not valid UTF-8.
   Functions that look up the codepoints of a string, such as
   `Unicode.script/1`, skip the invalid bytes, and functions that
   test a string, such as `Unicode.alphabetic?/1`, return `false`.

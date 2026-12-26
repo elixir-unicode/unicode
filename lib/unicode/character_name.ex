@@ -97,8 +97,8 @@ defmodule Unicode.CharacterName do
 
   * `{:ok, codepoint}` or
 
-  * `:error` if the name is not known, if a fuzzy search found no single best match, or if the
-    `:fuzzy` option is not one of the forms above.
+  * `:error` if the name is not known or is not valid UTF-8, if a fuzzy search found no single best
+    match, or if the `:fuzzy` option is not one of the forms above.
 
   ### Fuzzy matching
 
@@ -340,7 +340,16 @@ defmodule Unicode.CharacterName do
   # best and runner-up tracked. `nil` threshold means the option was absent or malformed.
   defp fuzzy_codepoint(_query, nil), do: :error
 
+  # `String.jaro_distance/2` raises on a query that is not valid UTF-8, and no name is close to one.
   defp fuzzy_codepoint(query, threshold) do
+    if String.valid?(query) do
+      closest_codepoint(query, threshold)
+    else
+      :error
+    end
+  end
+
+  defp closest_codepoint(query, threshold) do
     case reduce_names({-1.0, nil, false}, &closest(query, threshold, &1, &2, &3)) do
       {_distance, codepoint, true} when codepoint != nil -> {:ok, codepoint}
       _ambiguous_or_absent -> :error

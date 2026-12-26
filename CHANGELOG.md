@@ -2,11 +2,13 @@
 
 ## Unicode v2.2.2
 
-This is the changelog for Unicode v2.2.2, not yet released.  For older changelogs please consult the release tag on [GitHub](https://github.com/elixir-unicode/unicode/tags)
+This is the changelog for Unicode v2.2.2 released on December 27th, 2026.  For older changelogs please consult the release tag on [GitHub](https://github.com/elixir-unicode/unicode/tags)
 
 ### Bug fixes
 
-* Strings that are not valid UTF-8 no longer make any function raise. Lookups such as `Unicode.script/1` skip the invalid bytes, tests such as `Unicode.alphabetic?/1` return `false`, and `Unicode.unaccent/1` keeps the bytes unchanged.
+* Strings that are not valid UTF-8 no longer make any function raise. Lookups such as `Unicode.script/1` skip the invalid bytes, tests such as `Unicode.alphabetic?/1` return `false`, `Unicode.unaccent/1` keeps the bytes, and `Unicode.CharacterName.to_codepoint/2` returns `:error`.
+
+* The specs of the string lookups now allow an empty list, which `Unicode.script("")` and its companions have always returned.
 
 ## Unicode v2.2.1
 
